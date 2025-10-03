@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Adene Giden Yol - Gizli Masal</title>
+<style>
+  :root{
+    --text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    --overlay: rgba(0,0,0,0.15);
+  }
+  html,body{height:100%;margin:0;font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  body{background:#000;color:#fff;overflow:hidden;}
+  .login {position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#222;padding:20px;}
+  .login h1{margin:0 0 8px;font-size:26px}
+  .login p{margin:6px 0}
+  input[type="password"]{padding:10px 12px;font-size:16px;border-radius:8px;border:1px solid #ccc;width:220px}
+  button.primary{margin-left:8px;padding:10px 14px;border-radius:10px;border:none;background:#ff7aa2;color:#fff;font-weight:600}
+  #error{color:#c00;margin-top:8px;display:none}
+
+  .book {display:none;height:100vh;width:100vw;position:relative;}
+  .page {
+    position:absolute; inset:0;
+    background-size:cover;background-position:center;
+    display:none;
+  }
+  .overlay {
+    position:absolute; inset:0; background: linear-gradient(to bottom, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0.25) 70%);
+    pointer-events:none;
+  }
+  .text {
+    position:absolute; left:50%; transform:translateX(-50%);
+    bottom:8vh; width:88vw; max-width:1000px;
+    font-size:clamp(18px, 3.2vw, 34px); line-height:1.25;
+    text-align:center; color:#fff; text-shadow: var(--text-shadow);
+    padding:6px 12px;
+  }
+
+  /* Silüetler: anne-baba ve bebek (sempatik, sembolik) */
+  .silhouettes {
+    position:absolute; left:50%; transform:translateX(-50%); bottom:4vh; pointer-events:none;
+    display:flex; gap:18px; align-items:flex-end; justify-content:center;
+  }
+  .parent {
+    width:80px; height:160px; border-radius:12px; background:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.6));
+    opacity:0.55; transform-origin:bottom center; box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+  .parent.left{border-radius: 12px 12px 40px 40px;}
+  .parent.right{width:70px;height:150px;border-radius:12px 12px 40px 40px;}
+  .baby {
+    width:56px;height:90px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.92));
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    transform: translateY(0);
+    opacity:0.95;
+  }
+
+  /* Controls */
+  .controls {
+    position:fixed; right:18px; bottom:18px; display:flex; gap:8px; z-index:80;
+  }
+  .controls button {background:rgba(255,255,255,0.12); color:#fff; border:none;padding:10px 12px;border-radius:10px;font-weight:600}
+  .controls button:active{transform:translateY(1px)}
+  .page-nav {position:fixed; left:18px; bottom:18px; color:#fff; font-weight:600; background:rgba(0,0,0,0.25); padding:8px 12px;border-radius:10px}
+
+  /* Responsive tweaks */
+  @media (max-width:520px){
+    .parent{width:56px;height:120px} .parent.right{width:50px;height:110px} .baby{width:44px;height:74px}
+    .text{font-size:18px; bottom:6vh}
+  }
+</style>
+</head>
+<body>
+
+<!-- Giriş (şifre) -->
+<div class="login" id="loginBox">
+  <h1>🌟 Gizli Masal</h1>
+  <p>Adene'nin masalını görmek için şifreyi giriniz:</p>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <input id="password" type="password" placeholder="Şifre (küçük harflerle)">
+    <button class="primary" onclick="checkPassword()">Giriş</button>
+  </div>
+  <div id="error">Yanlış şifre, tekrar deneyin.</div>
+  <p style="margin-top:10px;font-size:13px;color:#666">İpucu: bulmaca cevabını yazın.</p>
+</div>
+
+<!-- Kitap -->
+<div class="book" id="book">
+
+  <!-- Sayfalar: resim1.jpg ... resim10.jpg -->
+  <div id="p1" class="page" style="background-image:url('resim1.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Bir gece, gökyüzü fısıldadı: “Yakında Aden gelecek.”</div>
+  </div>
+
+  <div id="p2" class="page" style="background-image:url('resim2.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Ay, gökyüzünden eğildi: “Gel küçük yolcu, sana bir pusula vereceğim.”</div>
+  </div>
+
+  <div id="p3" class="page" style="background-image:url('resim3.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Rüzgâr geldi, Aden’i sırtına aldı. Uçtular bulutların arasından.</div>
+  </div>
+
+  <div id="p4" class="page" style="background-image:url('resim4.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Bir ağacın tepesinde, bilge bir baykuş bekliyordu.</div>
+  </div>
+
+  <div id="p5" class="page" style="background-image:url('resim5.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Bir kedi, Aden’i bir labirente götürdü. Her yol seni bir şeye götürür.</div>
+  </div>
+
+  <div id="p6" class="page" style="background-image:url('resim6.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Aden, bir kelebeğin kanadına tutundu. Orada rüyalarla tanıştı.</div>
+  </div>
+
+  <div id="p7" class="page" style="background-image:url('resim7.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Bir gece, Aden karanlık bir ormana girdi. Bir gölge ona yaklaştı.</div>
+  </div>
+
+  <div id="p8" class="page" style="background-image:url('resim8.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Aden bir kitap buldu. “Bu senin hikâyen.”</div>
+  </div>
+
+  <div id="p9" class="page" style="background-image:url('resim9.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Yapraklar altın gibi dökülüyordu. Gökyüzü sessizce fısıldadı: “Artık senin zamanın.”</div>
+  </div>
+
+  <div id="p10" class="page" style="background-image:url('resim10.jpg')">
+    <div class="overlay"></div>
+    <div class="text">Ve Aden doğdu. Annesi onu kucağına aldı. Babası elini tuttu.</div>
+    <!-- Video alanı -->
+    <div style="position:absolute; top:10%; left:50%; transform:translateX(-50%);">
+      <video id="finalVideo" width="320" height="180" controls style="max-width:80vw; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.4);">
+        <source src="video.mp4" type="video/mp4">
+        Tarayıcınız video etiketini desteklemiyor.
+      </video>
+    </div>
+  </div>
+
+  <!-- Silüetler (orta alt) - sembolik -->
+  <div class="silhouettes" aria-hidden="true">
+    <div class="parent left"></div>
+    <div class="baby"></div>
+    <div class="parent right"></div>
+  </div>
+
+</div>
+
+<!-- Kontroller -->
+<div class="page-nav" id="pageInfo">1 / 10</div>
+<div class="controls">
+  <button onclick="prevPage()">⬅️ Geri</button>
+  <button onclick="nextPage()">İleri ➡️</button>
+</div>
+
+<script>
+  let currentPage = 1;
+  const totalPages = 10;
+
+  function checkPassword(){
+    const val = (document.getElementById('password').value || '').trim().toLowerCase();
+    if(val === 'adene giden yol'){
+      document.getElementById('loginBox').style.display='none';
+      document.getElementById('book').style.display='block';
+      currentPage = 1;
+      showPage(1);
+    } else {
+      document.getElementById('error').style.display='block';
+      setTimeout(()=>document.getElementById('error').style.display='none',2000);
+    }
+  }
+
+  function showPage(n){
+    if(n < 1) n = 1;
+    if(n > totalPages) n = totalPages;
+    for(let i=1;i<=totalPages;i++){
+      document.getElementById('p'+i).style.display='none';
+    }
+    document.getElementById('p'+n).style.display='block';
+    document.getElementById('pageInfo').innerText = n + ' / ' + totalPages;
+    currentPage = n;
+    // video otomatik pause/play: son sayfadaysa video görünür, diğer sayfalarda durdur
+    if(n !== totalPages){
+      const v = document.getElementById('finalVideo');
+      if(v && !v.paused) v.pause();
+    }
+  }
+
+  function nextPage(){ if(currentPage < totalPages) showPage(currentPage+1); }
+  function prevPage(){ if(currentPage > 1) showPage(currentPage-1); }
+
+  // klavye navigasyonu
+  document.addEventListener('keydown', (e)=>{
+    if(document.getElementById('book').style.display === 'block'){
+      if(e.key === 'ArrowRight') nextPage();
+      if(e.key === 'ArrowLeft') prevPage();
+    }
+  });
+
+  // Mobilde: sayfayı kaydırarak geçmek istersen basit dokunma algılama (opsiyonel)
+  let startX = null;
+  document.addEventListener('touchstart', (e)=> startX = e.touches[0].clientX);
+  document.addEventListener('touchend', (e)=>{
+    if(startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if(dx < -30) nextPage();
+    if(dx > 30) prevPage();
+    startX = null;
+  });
+
+  // sayfa yüklenince placeholder sayfasını gizle, login göster
+  window.addEventListener('load', ()=>{ document.getElementById('book').style.display='none'; document.getElementById('loginBox').style.display='flex'; });
+</script>
+
+</body>
+</html>
